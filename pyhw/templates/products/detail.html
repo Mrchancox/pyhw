@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="product-detail card">
+  <div class="detail-head">
+    <img class="thumb large" src="{{ product.image_url or url_for('static', filename='placeholder.svg') }}" alt="{{ product.title }}"
+         onerror="this.onerror=null;this.src='{{ url_for('static', filename='placeholder.svg') }}';">
+    <div>
+      <h1>{{ product.title }}</h1>
+      <p class="price">¥{{ '%.2f'|format(product.price) }} <span class="price-tag">云产品</span></p>
+      <p>{{ product.description }}</p>
+      <p class="muted">库存：{{ product.stock }} {% if product.low_stock() %}<span class="badge complaint">库存紧张</span>{% endif %}</p>
+      <p class="muted">点赞：{{ product.likes|length }} · 评分：{{ avg_rating or '暂无' }}</p>
+      <form method="post" action="{{ url_for('products.add_to_cart', product_id=product.id) }}" class="stack" style="max-width:260px;">
+        {{ add_form.hidden_tag() }}
+        {{ add_form.quantity(class_='input', type='number', min='1', max=product.stock or 99) }}
+        <button class="btn primary" type="submit">加入购物车</button>
+      </form>
+      {% if current_user.is_authenticated and current_user.is_admin %}
+        <a class="btn" href="{{ url_for('products.edit_product', product_id=product.id) }}">编辑商品</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>评论</h3>
+  {% if current_user.is_authenticated %}
+    <form method="post" class="stack">
+      {{ form.hidden_tag() }}
+      {{ form.body(class_='input', rows='3', placeholder='分享你的看法…') }}
+      {{ form.submit(class_='btn primary') }}
+    </form>
+  {% else %}
+    <p class="muted">登录后可发表评论。<a href="{{ url_for('auth.login', next=request.url) }}">立即登录</a></p>
+  {% endif %}
+
+  <div class="comment-list">
+    {% for c in comments %}
+      <div class="comment">
+        <div class="comment-meta">{{ c.user.name }} · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        <div>{{ c.body }}</div>
+      </div>
+    {% else %}
+      <p class="muted">暂时没有评论。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>评分</h3>
+  {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('products.rate_product', product_id=product.id) }}" class="stack">
+      {{ rating_form.hidden_tag() }}
+      <label>评分 {{ rating_form.stars(class_='input') }}</label>
+      <label>评价 {{ rating_form.comment(class_='input', rows='3', placeholder='分享你的使用体验…') }}</label>
+      <button class="btn primary" type="submit">提交评分</button>
+    </form>
+  {% else %}
+    <p class="muted">登录后可评分。<a href="{{ url_for('auth.login', next=request.url) }}">立即登录</a></p>
+  {% endif %}
+
+  <div class="comment-list">
+    {% for r in ratings %}
+      <div class="comment">
+        <div class="comment-meta">{{ r.user.name }} · {{ r.stars }} 星 · {{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        <div>{{ r.comment or '（无文字评价）' }}</div>
+      </div>
+    {% else %}
+      <p class="muted">还没有评分。</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

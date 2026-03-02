@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>购物车</h2>
+  {% if not items %}
+    <p class="muted">购物车为空，去 <a href="{{ url_for('products.index') }}">选购</a> 吧。</p>
+  {% else %}
+    <div class="comment-list">
+      {% for item in items %}
+        <div class="comment">
+          <div class="comment-meta">{{ item.product.title }} · ¥{{ '%.2f'|format(item.product.price) }} × {{ item.quantity }}</div>
+          <div class="muted">小计：¥{{ '%.2f'|format(item.product.price * item.quantity) }} {% if item.product.low_stock() %}<span class="badge complaint">库存紧张</span>{% endif %}</div>
+          <form method="post" action="{{ url_for('products.remove_cart_item', item_id=item.id) }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">移除</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+    <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px;">
+      <div class="muted">商品小计：¥{{ '%.2f'|format(subtotal) }}</div>
+      <form method="post" action="{{ url_for('products.checkout') }}" class="search-bar" style="align-items:center;">
+        {{ coupon_form.hidden_tag() }}
+        {{ coupon_form.code(class_='input search', placeholder='输入优惠码，可选') }}
+        <button class="btn primary" type="submit">下单</button>
+      </form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

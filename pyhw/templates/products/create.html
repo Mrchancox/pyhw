@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card narrow">
+  <h2>新增商品</h2>
+  <form method="post" class="stack">
+    {{ form.hidden_tag() }}
+    <label>标题 {{ form.title(class_='input') }}</label>
+    <label>描述 {{ form.description(class_='input', rows='3') }}</label>
+    <label>价格 {{ form.price(class_='input') }}</label>
+    <label>库存 {{ form.stock(class_='input') }}</label>
+    <label>图片链接 {{ form.image_url(class_='input') }}</label>
+    {{ form.submit(class_='btn primary full') }}
+  </form>
+</section>
+{% endblock %}

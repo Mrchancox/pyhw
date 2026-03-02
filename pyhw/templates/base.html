@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or '简易商城' }}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="{{ url_for('products.index') }}" class="brand">简易商城</a>
+      <a href="{{ url_for('products.index') }}">首页</a>
+      <a href="{{ url_for('feedback.submit') }}">客户留言</a>
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('products.order_list') }}">订单（全部）</a>
+          <a href="{{ url_for('products.coupon_admin') }}">优惠码管理</a>
+          <a href="{{ url_for('feedback.admin_list') }}">留言审核</a>
+        {% else %}
+          <a href="{{ url_for('products.view_cart') }}">购物车</a>
+          <a href="{{ url_for('products.order_list') }}">我的订单</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="nav-right">
+      {% if current_user.is_authenticated %}
+        <span class="nav-user">你好，{{ current_user.name }}</span>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('products.create_product') }}">新增商品</a>
+        {% endif %}
+        <a class="btn ghost" href="{{ url_for('auth.logout') }}">退出</a>
+      {% else %}
+        <a class="btn ghost" href="{{ url_for('auth.login') }}">登录</a>
+        <a class="btn" href="{{ url_for('auth.register') }}">注册</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">Made with Flask</footer>
+</body>
+</html>

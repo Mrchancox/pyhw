@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card narrow">
+  <h2>注册</h2>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <label>昵称 {{ form.name(class_='input') }}</label>
+    <label>邮箱 {{ form.email(class_='input') }}</label>
+    <label>密码 {{ form.password(class_='input') }}</label>
+    <label>确认密码 {{ form.confirm(class_='input') }}</label>
+    {{ form.submit(class_='btn primary full') }}
+  </form>
+  <p class="muted">已有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+</section>
+{% endblock %}

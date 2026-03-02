@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>优惠码管理</h2>
+  <p class="muted">创建或启用/停用优惠码。仅管理员可见。</p>
+  <form method="post" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+    {{ form.hidden_tag() }}
+    <label>优惠码 {{ form.code(class_='input') }}</label>
+    <label>描述 {{ form.description(class_='input') }}</label>
+    <label>类型 {{ form.discount_type(class_='input') }}</label>
+    <label>折扣值 {{ form.value(class_='input') }}</label>
+    <label>最低消费 {{ form.min_amount(class_='input') }}</label>
+    <label style="display:flex; align-items:center; gap:8px;">{{ form.is_active() }} 启用</label>
+    <div style="grid-column: 1/-1;">
+      {{ form.submit(class_='btn primary') }}
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h3>已有优惠码</h3>
+  {% if coupons %}
+    <div class="comment-list">
+      {% for c in coupons %}
+        <div class="comment">
+          <div class="comment-meta">{{ c.code }} · {{ c.discount_type }} · {{ '%.2f'|format(c.value) }} · 最低消费 ¥{{ '%.2f'|format(c.min_amount or 0) }}</div>
+          <div class="muted">{{ c.description or '无描述' }}</div>
+          <div class="muted">状态：{{ '启用' if c.is_active else '停用' }}{% if c.expires_at %} · 截止 {{ c.expires_at.strftime('%Y-%m-%d') }}{% endif %}</div>
+          <form method="post" action="{{ url_for('products.coupon_toggle', coupon_id=c.id) }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">{{ '停用' if c.is_active else '启用' }}</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">暂无优惠码。</p>
+  {% endif %}
+</section>
+{% endblock %}

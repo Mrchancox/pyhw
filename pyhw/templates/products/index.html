@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero card">
+  <div>
+    <p class="eyebrow">简易商城 · Flask</p>
+    <h1>精选云产品，开箱即用</h1>
+    <p class="muted">注册后可评论，管理员可上架/编辑商品。采用玻璃拟态面板和渐变背景，让管理体验更柔和。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="{{ url_for('products.index') }}">浏览商品</a>
+      {% if not current_user.is_authenticated %}
+        <a class="btn ghost" href="{{ url_for('auth.login') }}">登录</a>
+      {% endif %}
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="pill">快速上架</div>
+        <p class="muted">创建、编辑商品只需数秒，便于小团队快速试运营。</p>
+      </div>
+      <div class="feature-card">
+        <div class="pill">互动评论</div>
+        <p class="muted">登录后即可留言互动，验证体验反馈闭环。</p>
+      </div>
+      <div class="feature-card">
+        <div class="pill">轻量部署</div>
+        <p class="muted">与 gunicorn + nginx 兼容，适合云主机一键上线。</p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="kv-card">
+      <div class="pill">实时概览</div>
+      <h3>高可用与低时延</h3>
+      <p class="muted">负载均衡、边缘节点与 WAF 一站接入。</p>
+      <div class="metric-row">
+        <div>
+          <div class="metric">99.95%</div>
+          <div class="muted small">SLA</div>
+        </div>
+        <div>
+          <div class="metric">35 ms</div>
+          <div class="muted small">全局平均延迟</div>
+        </div>
+        <div>
+          <div class="metric">24/7</div>
+          <div class="muted small">监控告警</div>
+        </div>
+      </div>
+    </div>
+    <div class="kv-float">
+      <span class="pill">热门商品</span>
+      <div class="muted small">容器服务 · WAF · CDN · VPC</div>
+    </div>
+  </div>
+</section>
+
+<form class="search-bar" method="get" action="{{ url_for('products.index') }}">
+  <input class="input search" type="text" name="q" placeholder="搜索商品名称或描述" value="{{ q }}">
+  <input class="input search" type="number" step="0.01" min="0" name="min_price" placeholder="最低价" value="{{ min_price or '' }}">
+  <input class="input search" type="number" step="0.01" min="0" name="max_price" placeholder="最高价" value="{{ max_price or '' }}">
+  <select class="input search" name="sort">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>最新</option>
+    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>价格升序</option>
+    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>价格降序</option>
+  </select>
+  <button class="btn primary" type="submit">筛选</button>
+</form>
+
+<h2 class="section-title">全部商品</h2>
+{% if not products %}
+  <p class="muted">暂无商品，登录后台添加一些吧。</p>
+{% else %}
+  <div class="grid">
+    {% for p in products %}
+      <article class="card product">
+        <img class="thumb" src="{{ p.image_url or url_for('static', filename='placeholder.svg') }}" alt="{{ p.title }}"
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='placeholder.svg') }}';">
+        <h3>{{ p.title }}</h3>
+        <p class="price">¥{{ '%.2f'|format(p.price) }}</p>
+        <p class="muted">库存：{{ p.stock }} {% if p.low_stock() %}<span class="badge complaint">低库存</span>{% endif %}</p>
+        <p class="muted">评论：{{ p.comments|length }} · 点赞：{{ p.likes|length }} · 评分：{% if p.ratings %}{{ ('%.1f' % (p.ratings|map(attribute='stars')|sum / (p.ratings|length))) }}{% else %}暂无{% endif %}</p>
+        <a class="btn" href="{{ url_for('products.detail', product_id=p.id) }}">查看详情</a>
+      </article>
+    {% endfor %}
+  </div>
+  {% if pagination and pagination.pages > 1 %}
+    <div class="pagination">
+      {% if pagination.has_prev %}
+        <a class="btn" href="{{ url_for('products.index', page=pagination.prev_num, q=q, min_price=min_price, max_price=max_price, sort=sort) }}">上一页</a>
+      {% endif %}
+      <span class="muted">第 {{ pagination.page }} / {{ pagination.pages }} 页</span>
+      {% if pagination.has_next %}
+        <a class="btn" href="{{ url_for('products.index', page=pagination.next_num, q=q, min_price=min_price, max_price=max_price, sort=sort) }}">下一页</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

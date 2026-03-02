@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="two-col">
+    <div>
+      <h2>客户留言</h2>
+      <p class="muted">请选择类型（建议 / 投诉），方便我们快速跟进。</p>
+      <form method="post" class="stack">
+        {{ form.hidden_tag() }}
+        <label>称呼 {{ form.name(class_='input') }}</label>
+        <label>邮箱 {{ form.email(class_='input') }}</label>
+        <label>类型 {{ form.category(class_='input') }}</label>
+        <label>内容 {{ form.content(class_='input', rows='4', placeholder='请填写您的建议或投诉，便于改进体验。') }}</label>
+        {{ form.submit(class_='btn primary full') }}
+      </form>
+    </div>
+    <div>
+      <h3>最近留言（10 条）</h3>
+      {% if recent %}
+        <div class="feedback-grid">
+          {% for fb in recent %}
+            <div class="comment">
+              <div class="comment-meta">{{ fb.name }} ·
+                <span class="badge {{ fb.category }}">{{ '建议' if fb.category == 'suggestion' else '投诉' }}</span>
+                · {{ fb.created_at.strftime('%m-%d %H:%M') }}</div>
+              <div>{{ fb.content }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">还没有留言，欢迎提交您的建议或投诉。</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
